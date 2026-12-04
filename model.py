@@ -31,7 +31,7 @@ def rhs(t, y, p):
     I_leak = p["g_leak"] * (V - p["E_leak"])
     dV = (p["I_stim"] - I_fast - I_slow - I_leak) / p["C"]
     dw = p["phi_w"] * (w_inf(V, p) - w) / tau_w(V, p)
-    return [dV, dw]
+    return np.array([dV, dw])
 
 
 if __name__ == "__main__":
