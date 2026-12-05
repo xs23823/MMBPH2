@@ -56,5 +56,5 @@ ax.legend(handles[:2] + [plt.Line2D([], [], marker="o", mfc="none", ls="", color
 
 out = Path("figures")
 out.mkdir(exist_ok=True)
-fig.savefig(out / "fig2-bifurcation.pdf")
-fig.savefig(out / "fig2-bifurcation.png", dpi=150)
+fig.savefig(out / "check_fig2_bifurcation.pdf")
+fig.savefig(out / "check_fig2_bifurcation.png", dpi=150)

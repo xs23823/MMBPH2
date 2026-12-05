@@ -22,3 +22,10 @@ def manifold(saddle, p, which="stable", eps=1e-3, t_max=500):
     f = lambda t, y: sign * rhs(t, y, p)
     return [solve_ivp(f, (0, t_max), saddle + s * eps * v, events=_leaves_box,
                       rtol=1e-9, atol=1e-12, max_step=0.1).y for s in (1, -1)]
+
+
+def threshold_voltage(stable, w):
+    # V where the threshold curve sits at a given w
+    V, W = np.hstack(stable)
+    order = np.argsort(W)
+    return np.interp(w, W[order], V[order])

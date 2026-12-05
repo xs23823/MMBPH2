@@ -5,7 +5,7 @@ import numpy as np
 from semtm0009 import evaluate_vector_field, find_equilibria, simulate, state_grid
 
 from equilibria import GUESSES, voltage_nullcline, w_nullcline
-from manifolds import manifold
+from manifolds import manifold, threshold_voltage
 from model import PARAMS, rhs
 from style import C, plot_fixed_points
 
@@ -16,8 +16,17 @@ rest, saddle = eqs[0].state, eqs[1].state
 stable = manifold(saddle, p, "stable")
 unstable = manifold(saddle, p, "unstable")
 
-# same instantaneous kick to V_KICK
-V_KICK, W_HIGH = -24.0, 0.03
+# threshold voltage rises with w, check stays when eps halved
+W_GRID = np.array([rest[1], 0.01, 0.02, 0.03, 0.05, 0.08])
+for w0, V_th in zip(W_GRID, threshold_voltage(stable, W_GRID)):
+    print(f"threshold at w = {w0:.2g}: V = {V_th:.2f} mV")
+half = manifold(saddle, p, "stable", eps=5e-4)
+shift = np.abs(threshold_voltage(stable, W_GRID) - threshold_voltage(half, W_GRID)).max()
+print(f"halving eps moves the threshold max {shift:.1e} mV")
+
+# same instantaneous kick from rest and from raised w
+W_HIGH = 0.03
+V_KICK = round(float(threshold_voltage(stable, rest[1]) + threshold_voltage(stable, W_HIGH)) / 2, 1)
 t = np.linspace(0, 30, 3001)
 kicks = [(rest[1], C["traj"]), (W_HIGH, C["fail"])]
 runs = [simulate(rhs, [V_KICK, w0], (0, 30), p, t_eval=t) for w0, _ in kicks]
@@ -57,5 +66,5 @@ fig.legend(handles, labels, loc="outside lower center", ncol=7, fontsize=8, fram
 
 out = Path("figures")
 out.mkdir(exist_ok=True)
-fig.savefig(out / "phaseplane.pdf")
-fig.savefig(out / "phaseplane.png", dpi=150)
+fig.savefig(out / "fig2_phaseplane.pdf")
+fig.savefig(out / "fig2_phaseplane.png", dpi=150)

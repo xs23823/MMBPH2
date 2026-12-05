@@ -1,4 +1,5 @@
 import numpy as np
+from scipy.optimize import minimize_scalar
 from semtm0009 import classify_eigenvalues, find_equilibria, numerical_jacobian
 
 from model import PARAMS, m_inf, w_inf, tau_w, rhs
@@ -32,7 +33,29 @@ def analytical_jacobian(y, p):
 GUESSES = [[V, w] for V in np.linspace(-85, 40, 26) for w in np.linspace(0, 0.4, 9)]
 
 
+def steady_state_current(V, p):
+    # current holds at V with w steady state
+    return (p["g_fast"] * m_inf(V, p) * (V - p["E_Na"]) + p["g_slow"] * w_inf(V, p) * (V - p["E_K"])
+            + p["g_leak"] * (V - p["E_leak"]))
+
+
+def rheobase(p):
+    # the saddle-node fold is hump of the steady state i-v curve
+    rest, saddle = find_equilibria(rhs, GUESSES, {**p, "I_stim": 0.0})[:2]
+    fold = minimize_scalar(lambda V: -steady_state_current(V, p), method="bounded",
+                           bounds=(rest.state[0], saddle.state[0]), options={"xatol": 1e-10})
+    return -fold.fun, fold.x
+
+
+I_SN, V_SN = rheobase(PARAMS)
+
+# step currents used in every figure
+CURRENTS = [(30.0, "below rheobase"), (float(np.floor(I_SN * 10)) / 10, "just below"),
+            (float(np.ceil(I_SN * 10)) / 10, "just above"), (60.0, "well above")]
+
+
 if __name__ == "__main__":
+    print(f"rheobase I_SN = {I_SN:.6f} uA/cm^2 at V = {V_SN:.3f} mV")
     for I in (0.0, 40.0):
         p = {**PARAMS, "I_stim": I}
         print(f"I_stim = {I:g} uA/cm^2")

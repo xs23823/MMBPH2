@@ -47,5 +47,5 @@ ax.legend(fontsize=7, loc="upper left")
 
 out = Path("figures")
 out.mkdir(exist_ok=True)
-fig.savefig(out / "fig2-phaseplane.pdf")
-fig.savefig(out / "fig2-phaseplane.png", dpi=150)
+fig.savefig(out / "check_fig2_phaseplane.pdf")
+fig.savefig(out / "check_fig2_phaseplane.png", dpi=150)
