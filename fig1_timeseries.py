@@ -7,6 +7,7 @@ from semtm0009 import find_equilibria, simulate
 
 from equilibria import CURRENTS, GUESSES
 from model import PARAMS, rhs
+from style import C
 
 # step responses at the chosen currents, either side of the snic
 
@@ -22,8 +23,9 @@ for col, (I, label) in enumerate(CURRENTS):
               f"peak {V.max():.1f} mV")
     else:
         print(f"I_stim = {I:g}: no spikes, settles at {V[-1]:.2f} mV")
-    axes[0, col].plot(t, V, color="black", lw=0.8)
-    axes[1, col].plot(t, w, color="tab:grey", lw=0.8)
+    colour = C["traj"] if len(spikes) else C["fail"]  # black spiking, grey subthreshold, as in fig 2
+    axes[0, col].plot(t, V, color=colour, lw=0.8)
+    axes[1, col].plot(t, w, color=colour, lw=0.8)
     axes[0, col].set_title(f"{'ABCD'[col]}  $I_{{stim}}$ = {I:g}, {label}", loc="left", fontsize=9)
     axes[1, col].set_xlabel("t (ms)")
 axes[0, 0].set_ylabel("V (mV)")
