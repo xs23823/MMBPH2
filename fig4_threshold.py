@@ -66,5 +66,5 @@ fig.legend(handles, labels, loc="outside lower center", ncol=7, fontsize=8, fram
 
 out = Path("figures")
 out.mkdir(exist_ok=True)
-fig.savefig(out / "fig2_phaseplane.pdf")
-fig.savefig(out / "fig2_phaseplane.png", dpi=150)
+fig.savefig(out / "fig4_threshold.pdf")
+fig.savefig(out / "fig4_threshold.png", dpi=150)
